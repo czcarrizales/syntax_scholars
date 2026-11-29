@@ -200,12 +200,6 @@ if (book) {
             Cancel
           </button>
         )}
-
-        {book && (
-          <span className="upload-page-count">
-            {book.page_count} pages
-          </span>
-        )}
       </div>
 
       {message && !isUploading && (
