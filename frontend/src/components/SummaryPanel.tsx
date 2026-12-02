@@ -214,8 +214,9 @@ function SummaryPanel({
         </label>
 
         <button
-          type="button"
-          onClick={summarizePdf}
+    type="button"
+    className="summarize-button"
+    onClick={summarizePdf}
           disabled={isLoading || isSavingSummary}
         >
           {isLoading

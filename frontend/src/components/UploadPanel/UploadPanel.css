@@ -465,3 +465,29 @@
     flex-shrink: 1;
   }
 }
+
+.process-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.summary-spinner.upload-spinner {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: white;
+  flex-shrink: 0;
+}
+
+.upload-panel--landing .upload-dropzone.drag-active {
+  background: #f0eafb;
+}
+
+.file-picker-input:focus-visible
+  ~ .document-header-actions .file-picker-button {
+  outline: 2px solid var(--lavender-500);
+  outline-offset: 3px;
+}

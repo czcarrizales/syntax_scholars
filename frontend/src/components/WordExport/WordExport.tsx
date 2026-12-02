@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { exportWord } from "../../api/exportWord";
+import downloadIcon from "../../assets/icons/download.svg";
 import "./WordExport.css";
 
 type WordExportProps = {
@@ -101,7 +102,8 @@ function WordExport({
           }
         }}
       >
-        {buttonLabel}
+        <img src={downloadIcon} alt="" />
+{buttonLabel}
       </button>
 
       {isOpen && (

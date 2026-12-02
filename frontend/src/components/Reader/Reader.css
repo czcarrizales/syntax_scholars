@@ -239,3 +239,11 @@ padding: 16px;
   min-height: 0;
   min-width: 0;
 }
+
+.reader:not(.reader--focus) .reader-toolbar {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}

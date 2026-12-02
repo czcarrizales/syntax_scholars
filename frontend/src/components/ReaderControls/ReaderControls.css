@@ -46,13 +46,13 @@
 
 /* Previous */
 
-.reader-controls button:nth-of-type(1) {
+.reader-controls > button:nth-of-type(1){
   background: #f0edf7;
 }
 
 /* Next */
 
-.reader-controls button:nth-of-type(2) {
+.reader-controls > button:nth-of-type(2) {
   background:
     linear-gradient(
       135deg,
@@ -263,4 +263,32 @@
   .reader-controls button {
     padding: 0 10px;
   }
+}
+
+.reader-controls .speech-button.play {
+  background: var(--sage);
+  color: var(--sage-text);
+}
+
+.reader-controls .speech-button.stop {
+  background: var(--coral);
+  color: var(--coral-text);
+}
+
+.reader-controls .speech-button.pause {
+  background: var(--lavender-100);
+  color: var(--navy);
+}
+
+.reader-controls .speech-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.reader-controls .speech-buttons .speech-button {
+  margin-left: 0;
+  flex-shrink: 0;
+  white-space: nowrap;
 }

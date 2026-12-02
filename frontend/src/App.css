@@ -540,3 +540,74 @@
 .app-layout--focus .document-tabs {
   display: none;
 }
+
+.document-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.document-tabs img {
+  width: 22px;
+  height: 22px;
+}
+
+.document-tabs button.active img {
+  filter: brightness(0) invert(1);
+}
+
+.summary-panel .summarize-button {
+  background: var(--lavender-600);
+  border-color: var(--lavender-600);
+  color: white;
+}
+
+.summary-panel .summarize-button:hover:not(:disabled) {
+  background: #6041b0;
+}
+
+.summary-content {
+  scrollbar-width: thin;
+  scrollbar-color: #beb3da transparent;
+}
+
+/* Fade between document views */
+.document-view:not([hidden]) {
+  animation: view-enter 0.2s ease-out;
+}
+
+@keyframes view-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Small interaction feedback */
+.document-tabs button,
+.summary-panel button,
+.word-export button,
+.file-picker-button {
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.app-layout button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Respect accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+  .app-layout *,
+  .app-layout *::before,
+  .app-layout *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

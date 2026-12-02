@@ -11,6 +11,9 @@ import { validatePdfSelection } from "./utils/pdfSelection";
 import SummaryPanel from "./components/SummaryPanel";
 import WordExport from "./components/WordExport/WordExport";
 
+import readIcon from "./assets/icons/read.svg";
+import summarizeIcon from "./assets/icons/summarize.svg";
+
 import "./App.css";
 
 function App() {
@@ -360,71 +363,64 @@ function App() {
         />
 
         {book && (
-  <>
-    <nav
-      className="document-tabs"
-      aria-label="Document views"
-    >
-      <button
-        type="button"
-        className={activeView === "reader" ? "active" : ""}
-        aria-pressed={activeView === "reader"}
-        onClick={() => switchView("reader")}
-      >
-        Reader
-      </button>
+          <>
+            <nav className="document-tabs" aria-label="Document views">
+              <button
+                type="button"
+                className={activeView === "reader" ? "active" : ""}
+                aria-pressed={activeView === "reader"}
+                onClick={() => switchView("reader")}
+              >
+                <img src={readIcon} alt="" />
+                Reader
+              </button>
 
-      <button
-        type="button"
-        className={activeView === "summary" ? "active" : ""}
-        aria-pressed={activeView === "summary"}
-        onClick={() => switchView("summary")}
-      >
-        Summary
-      </button>
-    </nav>
+              <button
+                type="button"
+                className={activeView === "summary" ? "active" : ""}
+                aria-pressed={activeView === "summary"}
+                onClick={() => switchView("summary")}
+              >
+                <img src={summarizeIcon} alt="" />
+                Summary
+              </button>
+            </nav>
 
-    <div
-      className="document-view"
-      hidden={activeView !== "reader"}
-    >
-      <Reader
-        book={book}
-        currentPage={currentPage}
-        onPageChange={setCurrentPage}
-        isSpeaking={isSpeaking}
-        voices={voices}
-        selectedVoice={selectedVoice}
-        speechRate={speechRate}
-        onPrevious={previousPage}
-        onNext={nextPage}
-        onToggleSpeech={toggleSpeech}
-        onVoiceChange={handleVoiceChange}
-        onRateChange={handleRateChange}
-        isFocusMode={isFocusMode}
-        onToggleFocus={() => setIsFocusMode((value) => !value)}
-        isPaused={isPaused}
-        onTogglePause={togglePause}
-        isActive={activeView === "reader"}
-      />
-    </div>
+            <div className="document-view" hidden={activeView !== "reader"}>
+              <Reader
+                book={book}
+                currentPage={currentPage}
+                onPageChange={setCurrentPage}
+                isSpeaking={isSpeaking}
+                voices={voices}
+                selectedVoice={selectedVoice}
+                speechRate={speechRate}
+                onPrevious={previousPage}
+                onNext={nextPage}
+                onToggleSpeech={toggleSpeech}
+                onVoiceChange={handleVoiceChange}
+                onRateChange={handleRateChange}
+                isFocusMode={isFocusMode}
+                onToggleFocus={() => setIsFocusMode((value) => !value)}
+                isPaused={isPaused}
+                onTogglePause={togglePause}
+                isActive={activeView === "reader"}
+              />
+            </div>
 
-    <div
-      className="document-view"
-      hidden={activeView !== "summary"}
-    >
-      <SummaryPanel
-        book={book}
-        voices={voices}
-        selectedVoice={selectedVoice}
-        speechRate={speechRate}
-        isPageSpeaking={isSpeaking}
-        onSummaryStart={() => setIsSpeaking(false)}
-        isActive={activeView === "summary"}
-      />
-    </div>
-  </>
-)}
+            <div className="document-view" hidden={activeView !== "summary"}>
+              <SummaryPanel
+                book={book}
+                voices={voices}
+                selectedVoice={selectedVoice}
+                speechRate={speechRate}
+                isPageSpeaking={isSpeaking}
+                onSummaryStart={() => setIsSpeaking(false)}
+                isActive={activeView === "summary"}
+              />
+            </div>
+          </>
+        )}
       </main>
     </div>
   );
