@@ -1,19 +1,22 @@
+import { useRef, useState } from "react";
+import type { DragEvent } from "react";
 
-import { useRef, useState } from 'react'
-import type { DragEvent } from 'react'
-
-import type { Book } from '../../types/book'
-import './UploadPanel.css'
+import type { Book } from "../../types/book";
+import "./UploadPanel.css";
+import uploadIcon from "../../assets/icons/upload.svg";
+import readIcon from "../../assets/icons/read.svg";
+import listenIcon from "../../assets/icons/listen.svg";
+import summarizeIcon from "../../assets/icons/summarize.svg";
 
 type UploadPanelProps = {
-  file: File | null
-  book: Book | null
-  message: string
-  isUploading: boolean
-  onFilesSelected: (files: File[]) => void
-  onProcess: () => void
-  onCancel: () => void
-}
+  file: File | null;
+  book: Book | null;
+  message: string;
+  isUploading: boolean;
+  onFilesSelected: (files: File[]) => void;
+  onProcess: () => void;
+  onCancel: () => void;
+};
 
 function UploadPanel({
   file,
@@ -24,65 +27,62 @@ function UploadPanel({
   onProcess,
   onCancel,
 }: UploadPanelProps) {
-  const [isDragging, setIsDragging] = useState(false)
+  const [isDragging, setIsDragging] = useState(false);
   // Drag events can fire multiple times when moving
-// over stuff inside the box. This keeps it from flickering.
-  const dragDepth = useRef(0)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  // over stuff inside the box. This keeps it from flickering.
+  const dragDepth = useRef(0);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   function handleDragEnter(event: DragEvent<HTMLDivElement>) {
-    if (!event.dataTransfer.types.includes('Files')) return
+    if (!event.dataTransfer.types.includes("Files")) return;
 
-    event.preventDefault()
+    event.preventDefault();
 
-    if (isUploading) return
+    if (isUploading) return;
 
-    dragDepth.current += 1
-    setIsDragging(true)
+    dragDepth.current += 1;
+    setIsDragging(true);
   }
 
   function handleDragOver(event: DragEvent<HTMLDivElement>) {
-    if (!event.dataTransfer.types.includes('Files')) return
+    if (!event.dataTransfer.types.includes("Files")) return;
 
-    event.preventDefault()
+    event.preventDefault();
 
-    event.dataTransfer.dropEffect = isUploading
-      ? 'none'
-      : 'copy'
+    event.dataTransfer.dropEffect = isUploading ? "none" : "copy";
   }
 
   function handleDragLeave(event: DragEvent<HTMLDivElement>) {
-    event.preventDefault()
+    event.preventDefault();
 
-    dragDepth.current = Math.max(0, dragDepth.current - 1)
+    dragDepth.current = Math.max(0, dragDepth.current - 1);
 
     if (dragDepth.current === 0) {
-      setIsDragging(false)
+      setIsDragging(false);
     }
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
-    event.preventDefault()
+    event.preventDefault();
 
-    dragDepth.current = 0
-    setIsDragging(false)
+    dragDepth.current = 0;
+    setIsDragging(false);
 
-    if (isUploading) return
+    if (isUploading) return;
 
-    const droppedFiles = Array.from(event.dataTransfer.files)
-// Clear the file picker so it doesn't keep
-// an older file selected.
+    const droppedFiles = Array.from(event.dataTransfer.files);
+    // Clear the file picker so it doesn't keep
+    // an older file selected.
     if (fileInputRef.current) {
-      fileInputRef.current.value = ''
+      fileInputRef.current.value = "";
     }
 
-    onFilesSelected(droppedFiles)
+    onFilesSelected(droppedFiles);
   }
 
-  
-// Once the PDF is ready, shrink the upload section
-// so there's more room for actually reading.
-if (book) {
+  // Once the PDF is ready, shrink the upload section
+  // so there's more room for actually reading.
+  if (book) {
     return (
       <section
         className="upload-panel upload-panel--compact"
@@ -100,11 +100,11 @@ if (book) {
           accept=".pdf,application/pdf"
           disabled={isUploading}
           onChange={(event) => {
-            const files = Array.from(event.currentTarget.files ?? [])
-            event.currentTarget.value = ''
+            const files = Array.from(event.currentTarget.files ?? []);
+            event.currentTarget.value = "";
 
             if (files.length > 0) {
-              onFilesSelected(files)
+              onFilesSelected(files);
             }
           }}
         />
@@ -113,23 +113,24 @@ if (book) {
           Change PDF
         </label>
       </section>
-    )
+    );
   }
 
-
   return (
-    <section className="upload-panel">
+    <section className="upload-panel upload-panel--landing">
       <header className="upload-heading">
-        <h2>Syntax Scholars</h2>
-        <p>Turn PDFs into a more accessible reading experience.</p>
+        <h2>Read at your own pace.</h2>
+        <p>Upload a PDF to read, listen, and explore its main ideas.</p>
       </header>
 
       <div
         className={[
-          'upload-dropzone',
-          isDragging ? 'drag-active' : '',
-          isUploading ? 'upload-disabled' : '',
-        ].filter(Boolean).join(' ')}
+          "upload-dropzone",
+          isDragging ? "drag-active" : "",
+          isUploading ? "upload-disabled" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -143,12 +144,10 @@ if (book) {
           accept=".pdf,application/pdf"
           disabled={isUploading}
           onChange={(event) => {
-            onFilesSelected(
-              Array.from(event.currentTarget.files ?? [])
-            )
+            onFilesSelected(Array.from(event.currentTarget.files ?? []));
 
             // Allow reselecting the same file.
-            event.currentTarget.value = ''
+            event.currentTarget.value = "";
           }}
         />
 
@@ -158,57 +157,76 @@ if (book) {
               {file.name}
             </span>
 
-            <label
-              htmlFor="pdf-file-input"
-              className="file-picker-button"
-            >
+            <label htmlFor="pdf-file-input" className="file-picker-button">
               Change PDF
             </label>
           </div>
         ) : (
           <div className="empty-dropzone">
-            <span className="drop-title">
-              Drop a PDF here
-            </span>
+            <img src={uploadIcon} className="upload-icon" alt="" />
+            <span className="drop-title">Drop a PDF here</span>
 
-            <label
-              htmlFor="pdf-file-input"
-              className="file-picker-button"
-            >
+            <label htmlFor="pdf-file-input" className="file-picker-button">
               Choose PDF
             </label>
           </div>
         )}
       </div>
 
-      <div className="upload-actions">
-        <button
-          type="button"
-          className="process-button"
-          onClick={onProcess}
-          disabled={!file || isUploading}
-        >
-          {isUploading ? 'Processing...' : 'Process PDF'}
-        </button>
-
-        {isUploading && (
+      {file && (
+        <div className="upload-actions">
           <button
             type="button"
-            className="cancel-button"
-            onClick={onCancel}
+            className="process-button"
+            onClick={onProcess}
+            disabled={isUploading}
           >
-            Cancel
+            {isUploading ? "Processing..." : "Process PDF"}
           </button>
-        )}
-      </div>
+
+          {isUploading && (
+            <button type="button" className="cancel-button" onClick={onCancel}>
+              Cancel
+            </button>
+          )}
+        </div>
+      )}
 
       {message && !isUploading && (
         <p className="upload-message" role="status">
           {message}
         </p>
       )}
+
+      <div className="upload-features">
+        <div>
+          <span className="feature-icon">
+            <img src={readIcon} alt="" />
+          </span>
+          <h3>Read</h3>
+          <p>Customize your reading experience.</p>
+        </div>
+
+        <div>
+          <span className="feature-icon">
+            <img src={listenIcon} alt="" />
+          </span>
+          <h3>Listen</h3>
+          <p>Have documents read aloud.</p>
+        </div>
+
+        <div>
+          <span className="feature-icon">
+            <img src={summarizeIcon} alt="" />
+          </span>
+          <h3>Summarize</h3>
+          <p>Focus on the main ideas.</p>
+        </div>
+      </div>
+
+      <footer className="upload-credit">Syntax Scholars · CMPS 3350</footer>
     </section>
-  )
+  );
 }
 
-export default UploadPanel
+export default UploadPanel;

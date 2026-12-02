@@ -353,3 +353,12 @@
 .summary-panel .summary-speech.stop:hover:not(:disabled) {
   background: #edc5bd;
 }
+
+.app-layout--landing {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.app-layout--landing .main-content {
+  overflow-y: auto;
+}

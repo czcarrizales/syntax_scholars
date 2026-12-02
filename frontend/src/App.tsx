@@ -347,12 +347,14 @@ function App() {
   }, [currentPage]);
 
   return (
-    <div className={`app-layout${isFocusMode ? " app-layout--focus" : ""}`}>
-      <Sidebar
-        book={book}
-        currentPage={currentPage}
-        onPageChange={setCurrentPage}
-      />
+    <div className={`app-layout${!book ? " app-layout--landing" : ""}${isFocusMode ? " app-layout--focus" : ""}`}>
+  {book && (
+    <Sidebar
+      book={book}
+      currentPage={currentPage}
+      onPageChange={setCurrentPage}
+    />
+  )}
 
       <main className="main-content">
         <UploadPanel
