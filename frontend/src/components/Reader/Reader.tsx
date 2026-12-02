@@ -7,6 +7,7 @@ import ReaderTextSettings from "./ReaderTextSettings";
 import { shouldIgnoreReaderShortcut } from "../../utils/readerShortcuts";
 
 type ReaderProps = {
+  isActive: boolean;
   book: Book;
   currentPage: number;
   isSpeaking: boolean;
@@ -21,8 +22,8 @@ type ReaderProps = {
   onPageChange: (pageIndex: number) => void;
   isFocusMode: boolean;
   onToggleFocus: () => void;
-  isPaused: boolean
-  onTogglePause: () => void
+  isPaused: boolean;
+  onTogglePause: () => void;
 };
 
 function readSetting(
@@ -44,6 +45,7 @@ function readSetting(
 }
 
 function Reader({
+  isActive,
   book,
   currentPage,
   isSpeaking,
@@ -59,7 +61,7 @@ function Reader({
   isFocusMode,
   onToggleFocus,
   isPaused,
-  onTogglePause
+  onTogglePause,
 }: ReaderProps) {
   const [fontSize, setFontSize] = useState(() =>
     readSetting("syntax-scholars-font-size", 20, [16, 18, 20, 22, 24, 26, 28]),
@@ -103,6 +105,8 @@ function Reader({
 
   // Let readers change pages without using the mouse.
   useEffect(() => {
+    if (!isActive) return;
+
     function handleKeyDown(event: KeyboardEvent) {
       if (shouldIgnoreReaderShortcut(event) || event.repeat) {
         return;
@@ -124,7 +128,7 @@ function Reader({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [currentPage, book.pages.length, onPrevious, onNext]);
+  }, [isActive, currentPage, book.pages.length, onPrevious, onNext]);
 
   return (
     <section className={`reader${isFocusMode ? " reader--focus" : ""}`}>
