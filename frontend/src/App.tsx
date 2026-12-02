@@ -9,22 +9,23 @@ import { uploadPdf } from "./api/uploadPdf";
 import { validatePdfSelection } from "./utils/pdfSelection";
 
 import SummaryPanel from "./components/SummaryPanel";
-import { exportWord } from "./api/exportWord";
+import WordExport from "./components/WordExport/WordExport";
+
+import readIcon from "./assets/icons/read.svg";
+import summarizeIcon from "./assets/icons/summarize.svg";
 
 import "./App.css";
 
 function App() {
   const [file, setFile] = useState<File | null>(null);
   const [book, setBook] = useState<Book | null>(null);
-  const [documentFilename, setDocumentFilename] = useState("");
-  const [isSavingDocument, setIsSavingDocument] = useState(false);
-  const [documentSaveError, setDocumentSaveError] = useState("");
   const [currentPage, setCurrentPage] = useState(0);
   const [message, setMessage] = useState("");
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isFocusMode, setIsFocusMode] = useState(false);
+  const [activeView, setActiveView] = useState<"reader" | "summary">("reader");
   const uploadControllerRef = useRef<AbortController | null>(null);
 
   // Tracks the current sentence so settings can change during speech without restarting from the beginning of the page.
@@ -76,6 +77,7 @@ function App() {
 
   function handleFileSelection(files: File[]) {
     setIsFocusMode(false);
+    setActiveView("reader");
     // Validate files from either the picker or drag-and-drop.
     const selection = validatePdfSelection(files);
 
@@ -92,43 +94,6 @@ function App() {
     // Stop speech from the previous document.
     window.speechSynthesis.cancel();
     setIsSpeaking(false);
-  }
-
-  async function saveProcessedText() {
-    if (!book || isSavingDocument) return;
-
-    if (!documentFilename.trim()) {
-      setDocumentSaveError("Please enter a filename.");
-      return;
-    }
-
-    const text = book.pages
-      .map((page) => `Page ${page.page}\n\n${page.text}`)
-      .join("\n\n");
-
-    if (!book.pages.some((page) => page.text.trim())) {
-      setDocumentSaveError("This document has no readable text to save.");
-      return;
-    }
-
-    setIsSavingDocument(true);
-    setDocumentSaveError("");
-
-    try {
-      await exportWord(
-        book.title.replace(/\.pdf$/i, ""),
-        text,
-        documentFilename
-      );
-    } catch (error) {
-      setDocumentSaveError(
-        error instanceof Error
-          ? error.message
-          : "Could not save the processed text."
-      );
-    } finally {
-      setIsSavingDocument(false);
-    }
   }
 
   async function processPdf() {
@@ -201,6 +166,21 @@ function App() {
     setMessage("PDF processing cancelled.");
   }
 
+  function switchView(view: "reader" | "summary") {
+    if (view === activeView) return;
+
+    // Stop speech before switching views.
+    activeSpeechRef.current = null;
+    window.speechSynthesis.cancel();
+
+    speechChunkRef.current = 0;
+    setIsSpeaking(false);
+    setIsPaused(false);
+
+    setIsFocusMode(false);
+    setActiveView(view);
+  }
+
   function previousPage() {
     setCurrentPage((page) => Math.max(page - 1, 0));
   }
@@ -215,10 +195,7 @@ function App() {
     return text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [text];
   }
 
-  function startSpeech(
-    voiceName = selectedVoice,
-    rate = speechRate
-  ) {
+  function startSpeech(voiceName = selectedVoice, rate = speechRate) {
     if (!book) return;
 
     const text = book.pages[currentPage]?.text;
@@ -237,9 +214,7 @@ function App() {
 
     activeSpeechRef.current = speech;
 
-    const voice = voices.find(
-      (voice) => voice.name === voiceName
-    );
+    const voice = voices.find((voice) => voice.name === voiceName);
 
     if (voice) {
       speech.voice = voice;
@@ -347,12 +322,19 @@ function App() {
   }, [currentPage]);
 
   return (
-    <div className={`app-layout${isFocusMode ? " app-layout--focus" : ""}`}>
-      <Sidebar
-        book={book}
-        currentPage={currentPage}
-        onPageChange={setCurrentPage}
-      />
+    <div
+      className={`app-layout${!book ? " app-layout--landing" : ""}${isFocusMode ? " app-layout--focus" : ""}`}
+    >
+      {book && (
+        <Sidebar
+          book={book}
+          currentPage={currentPage}
+          onPageChange={(page) => {
+            switchView("reader");
+            setCurrentPage(page);
+          }}
+        />
+      )}
 
       <main className="main-content">
         <UploadPanel
@@ -363,67 +345,81 @@ function App() {
           onFilesSelected={handleFileSelection}
           onProcess={processPdf}
           onCancel={cancelUpload}
+          exportAction={
+            book && (
+              <WordExport
+                title={book.title.replace(/\.pdf$/i, "")}
+                defaultFilename={book.title.replace(/\.pdf$/i, "")}
+                text={
+                  book.pages.some((page) => page.text.trim())
+                    ? book.pages
+                        .map((page) => `Page ${page.page}\n\n${page.text}`)
+                        .join("\n\n")
+                    : ""
+                }
+              />
+            )
+          }
         />
 
         {book && (
-          <section className="document-export">
-            <label>
-              Processed text filename:
-              <input
-                type="text"
-                value={documentFilename}
-                disabled={isSavingDocument}
-                onChange={(event) =>
-                  setDocumentFilename(event.target.value)
-                }
-                placeholder="Enter a filename"
+          <>
+            <nav className="document-tabs" aria-label="Document views">
+              <button
+                type="button"
+                className={activeView === "reader" ? "active" : ""}
+                aria-pressed={activeView === "reader"}
+                onClick={() => switchView("reader")}
+              >
+                <img src={readIcon} alt="" />
+                Reader
+              </button>
+
+              <button
+                type="button"
+                className={activeView === "summary" ? "active" : ""}
+                aria-pressed={activeView === "summary"}
+                onClick={() => switchView("summary")}
+              >
+                <img src={summarizeIcon} alt="" />
+                Summary
+              </button>
+            </nav>
+
+            <div className="document-view" hidden={activeView !== "reader"}>
+              <Reader
+                book={book}
+                currentPage={currentPage}
+                onPageChange={setCurrentPage}
+                isSpeaking={isSpeaking}
+                voices={voices}
+                selectedVoice={selectedVoice}
+                speechRate={speechRate}
+                onPrevious={previousPage}
+                onNext={nextPage}
+                onToggleSpeech={toggleSpeech}
+                onVoiceChange={handleVoiceChange}
+                onRateChange={handleRateChange}
+                isFocusMode={isFocusMode}
+                onToggleFocus={() => setIsFocusMode((value) => !value)}
+                isPaused={isPaused}
+                onTogglePause={togglePause}
+                isActive={activeView === "reader"}
               />
-            </label>
+            </div>
 
-            <button
-              type="button"
-              onClick={saveProcessedText}
-              disabled={isSavingDocument}
-            >
-              {isSavingDocument ? "Saving..." : "Save"}
-            </button>
-
-            {documentSaveError && (
-              <p role="alert">{documentSaveError}</p>
-            )}
-          </section>
-        )}
-
-        {book && (
-          <SummaryPanel
-            book={book}
-            voices={voices}
-            selectedVoice={selectedVoice}
-            speechRate={speechRate}
-            isPageSpeaking={isSpeaking}
-            onSummaryStart={() => setIsSpeaking(false)}
-          />
-        )}
-
-        {book && (
-          <Reader
-            book={book}
-            currentPage={currentPage}
-            onPageChange={setCurrentPage}
-            isSpeaking={isSpeaking}
-            voices={voices}
-            selectedVoice={selectedVoice}
-            speechRate={speechRate}
-            onPrevious={previousPage}
-            onNext={nextPage}
-            onToggleSpeech={toggleSpeech}
-            onVoiceChange={handleVoiceChange}
-            onRateChange={handleRateChange}
-            isFocusMode={isFocusMode}
-            onToggleFocus={() => setIsFocusMode((value) => !value)}
-            isPaused={isPaused}
-            onTogglePause={togglePause}
-          />
+            <div className="document-view" hidden={activeView !== "summary"}>
+              <SummaryPanel
+                book={book}
+                voices={voices}
+                selectedVoice={selectedVoice}
+                speechRate={speechRate}
+                isPageSpeaking={isSpeaking}
+                onSummaryStart={() => setIsSpeaking(false)}
+                isActive={activeView === "summary"}
+              />
+            </div>
+          </>
         )}
       </main>
     </div>

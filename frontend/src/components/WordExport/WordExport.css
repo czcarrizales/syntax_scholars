@@ -1,0 +1,157 @@
+/* Export control container */
+.word-export {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* Export buttons */
+.word-export .word-export-trigger,
+.word-export .word-export-actions button {
+  min-height: 40px;
+  padding: 0 16px;
+
+  background: var(--lavender-100);
+  color: var(--navy);
+
+  border: 1px solid var(--lavender-200);
+  border-radius: 10px;
+
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.word-export .word-export-trigger:hover:not(:disabled),
+.word-export .word-export-actions button:hover:not(:disabled) {
+  background: var(--lavender-200);
+}
+
+.word-export-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.word-export-trigger img {
+  width: 18px;
+  height: 18px;
+}
+
+/* Export popover */
+.word-export-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 50;
+
+  width: min(340px, calc(100vw - 48px));
+  box-sizing: border-box;
+  padding: 20px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  background: var(--paper);
+  color: var(--navy);
+
+  border: 1px solid var(--border);
+  border-radius: 16px;
+
+  box-shadow: 0 12px 32px rgba(73, 60, 112, 0.18);
+  text-align: left;
+
+  animation: popover-enter 0.18s ease-out;
+}
+
+.word-export-popover h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+/* Filename field */
+.word-export-popover label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.word-export-filename {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.word-export .word-export-filename input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+
+  box-sizing: border-box;
+  padding: 10px 12px;
+
+  background: var(--paper);
+  color: var(--navy);
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.word-export-filename span {
+  flex-shrink: 0;
+}
+
+/* Popover actions */
+.word-export-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.word-export .word-export-actions .word-export-save {
+  background: var(--lavender-600);
+  border-color: transparent;
+  color: white;
+}
+
+.word-export .word-export-actions .word-export-save:hover:not(:disabled) {
+  background: #6041b0;
+}
+
+/* Accessibility and error states */
+.word-export button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.word-export button:focus-visible,
+.word-export input:focus-visible {
+  outline: 2px solid var(--lavender-500);
+  outline-offset: 2px;
+}
+
+.word-export-error {
+  margin: 0;
+  color: var(--coral-text);
+  font-size: 13px;
+}
+
+/* Popover entrance animation */
+@keyframes popover-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
