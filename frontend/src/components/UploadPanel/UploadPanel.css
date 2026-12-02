@@ -1,4 +1,4 @@
-
+/* Upload panel */
 .upload-panel {
   display: flex;
   flex-direction: column;
@@ -7,7 +7,6 @@
   padding: 24px;
 
   background: linear-gradient(135deg, #fffaf0, #f7eddf);
-
   border: 1px solid #ece2d7;
   border-radius: 20px;
 
@@ -31,7 +30,7 @@
   color: var(--muted);
 }
 
-/* Clearly defined drop target */
+/* Upload dropzone */
 .upload-dropzone {
   display: flex;
   align-items: center;
@@ -52,7 +51,6 @@
     box-shadow 0.15s ease;
 }
 
-/* Dragging a file into the drop zone */
 .upload-dropzone.drag-active {
   background: #f0eafb;
   border-color: var(--lavender-500);
@@ -64,12 +62,17 @@
   opacity: 0.65;
 }
 
-/* Empty state */
+/* Empty upload state */
 .empty-dropzone {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
+}
+
+.upload-icon {
+  width: 48px;
+  height: 48px;
 }
 
 .drop-title {
@@ -78,12 +81,12 @@
   font-weight: 600;
 }
 
-/* Keep file input accessible but visually hidden */
+/* Accessible hidden file input */
 .file-picker-input {
   position: absolute;
+
   width: 1px;
   height: 1px;
-
   padding: 0;
   border: 0;
 
@@ -92,7 +95,7 @@
   white-space: nowrap;
 }
 
-/* Styled Choose / Change PDF control */
+/* Choose / Change PDF button */
 .file-picker-button {
   display: inline-flex;
   align-items: center;
@@ -117,7 +120,8 @@
 }
 
 .file-picker-input:focus-visible ~ .empty-dropzone .file-picker-button,
-.file-picker-input:focus-visible ~ .selected-file-row .file-picker-button {
+.file-picker-input:focus-visible ~ .selected-file-row .file-picker-button,
+.file-picker-input:focus-visible ~ .document-header-actions .file-picker-button {
   outline: 2px solid var(--lavender-500);
   outline-offset: 3px;
 }
@@ -128,7 +132,20 @@
   cursor: not-allowed;
 }
 
-/* File selected */
+.empty-dropzone .file-picker-button {
+  background: var(--lavender-600);
+  border-color: transparent;
+  color: white;
+
+  padding: 0 24px;
+  min-height: 44px;
+}
+
+.empty-dropzone .file-picker-button:hover {
+  background: #6041b0;
+}
+
+/* Selected file */
 .selected-file-row {
   display: flex;
   align-items: center;
@@ -151,7 +168,7 @@
   font-weight: 600;
 }
 
-/* Process / Cancel */
+/* Process and Cancel buttons */
 .upload-actions {
   display: flex;
   align-items: center;
@@ -181,6 +198,11 @@
 }
 
 .process-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
   background: linear-gradient(135deg, #9073df, #6f50c4);
   color: white;
 
@@ -198,11 +220,18 @@
   cursor: not-allowed;
 }
 
-.upload-page-count {
-  color: var(--muted);
-  font-size: 13px;
+.summary-spinner.upload-spinner {
+  width: 18px;
+  height: 18px;
+
+  border-width: 2px;
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: white;
+
+  flex-shrink: 0;
 }
 
+/* Upload status messages */
 .upload-message {
   margin: 0;
   padding: 10px 14px;
@@ -214,22 +243,7 @@
   font-size: 13px;
 }
 
-@media (max-width: 600px) {
-  .upload-panel {
-    padding: 18px;
-  }
-
-  .selected-file-row {
-    flex-wrap: wrap;
-  }
-
-  .upload-actions {
-    justify-content: flex-start;
-  }
-}
-
-
-/* Compact upload bar when a document is loaded */
+/* Compact document header */
 .upload-panel.upload-panel--compact {
   display: flex;
   flex-direction: row;
@@ -242,15 +256,14 @@
   flex-shrink: 0;
 }
 
-/* Remove any old decorative pseudo-headings */
 .upload-panel--compact::before,
 .upload-panel--compact::after {
   content: none;
 }
 
-/* Current document filename */
 .upload-panel--compact .current-document-name {
   min-width: 0;
+
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -260,16 +273,24 @@
   font-weight: 600;
 }
 
-/* Keep the Change PDF button compact */
 .upload-panel--compact .file-picker-button {
   flex-shrink: 0;
   margin: 0;
 }
 
+.document-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 /* Landing screen */
 .upload-panel--landing {
-  width: min(100%, 900px);
+  width: min(100%, 1050px);
   box-sizing: border-box;
+
   margin: auto;
   padding: clamp(24px, 4vw, 48px);
   gap: 32px;
@@ -290,17 +311,16 @@
 }
 
 .upload-panel--landing .upload-heading p {
-  font-size: 17px;
+  font-size: 18px;
 }
 
-/* Upload area */
 .upload-panel--landing .upload-dropzone {
-  min-height: 240px;
+  min-height: 280px;
   background: rgba(255, 255, 255, 0.65);
 }
 
-.upload-icon {
-  color: var(--lavender-500);
+.upload-panel--landing .upload-dropzone.drag-active {
+  background: #f0eafb;
 }
 
 .upload-panel--landing .drop-title {
@@ -316,6 +336,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
+
   text-align: center;
 }
 
@@ -326,24 +347,66 @@
 .upload-features h3 {
   margin: 0 0 8px;
   color: var(--navy);
-  font-size: 17px;
+  font-size: 19px;
 }
 
 .upload-features p {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.6;
+}
+
+.feature-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+
+  background: var(--lavender-100);
+  border-radius: 15px;
+}
+
+.feature-icon img {
+  width: 32px;
+  height: 32px;
 }
 
 /* Group attribution */
 .upload-credit {
+  position: absolute;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+
   text-align: center;
   color: var(--muted);
   font-size: 13px;
+  opacity: 0.8;
 }
 
+.app-layout--landing .main-content {
+  position: relative;
+  padding-bottom: 60px;
+}
+
+/* Responsive upload layout */
 @media (max-width: 600px) {
+  .upload-panel {
+    padding: 18px;
+  }
+
+  .selected-file-row {
+    flex-wrap: wrap;
+  }
+
+  .upload-actions {
+    justify-content: flex-start;
+  }
+
   .upload-panel--landing {
     padding: 20px;
     gap: 20px;
@@ -357,137 +420,14 @@
   .upload-features > div {
     padding: 8px;
   }
-}
 
-/* Upload icon */
-.upload-icon {
-  width: 48px;
-  height: 48px;
-}
-
-/* Feature icons */
-.feature-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 52px;
-  height: 52px;
-  margin: 0 auto 14px;
-
-  background: var(--lavender-100);
-  border-radius: 15px;
-}
-
-.feature-icon img {
-  width: 26px;
-  height: 26px;
-}
-
-/* Primary upload action */
-.empty-dropzone .file-picker-button {
-  background: var(--lavender-600);
-  border-color: transparent;
-  color: white;
-  padding: 0 24px;
-  min-height: 44px;
-}
-
-.empty-dropzone .file-picker-button:hover {
-  background: #6041b0;
-}
-
-/* Group attribution */
-.upload-credit {
-  position: absolute;
-  bottom: 20px;
-  left: 0;
-  right: 0;
-  font-size: 12px;
-  opacity: 0.8;
-}
-
-.app-layout--landing .main-content {
-  position: relative;
-  padding-bottom: 60px;
+  .document-header-actions {
+    flex-shrink: 1;
+  }
 }
 
 @media (max-height: 800px), (max-width: 600px) {
   .upload-credit {
     position: static;
   }
-}
-
-.upload-panel--landing {
-  width: min(100%, 1050px);
-}
-
-.upload-panel--landing .upload-dropzone {
-  min-height: 280px;
-}
-
-.upload-panel--landing .upload-heading p {
-  font-size: 18px;
-}
-
-.feature-icon {
-  width: 64px;
-  height: 64px;
-}
-
-.feature-icon img {
-  width: 32px;
-  height: 32px;
-}
-
-.upload-features h3 {
-  font-size: 19px;
-}
-
-.upload-features p {
-  font-size: 16px;
-}
-
-.upload-credit {
-  font-size: 13px;
-}
-
-.document-header-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-@media (max-width: 600px) {
-  .document-header-actions {
-    flex-shrink: 1;
-  }
-}
-
-.process-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.summary-spinner.upload-spinner {
-  width: 18px;
-  height: 18px;
-  border-width: 2px;
-  border-color: rgba(255, 255, 255, 0.35);
-  border-top-color: white;
-  flex-shrink: 0;
-}
-
-.upload-panel--landing .upload-dropzone.drag-active {
-  background: #f0eafb;
-}
-
-.file-picker-input:focus-visible
-  ~ .document-header-actions .file-picker-button {
-  outline: 2px solid var(--lavender-500);
-  outline-offset: 3px;
 }

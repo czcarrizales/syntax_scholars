@@ -1,9 +1,11 @@
+/* Export control container */
 .word-export {
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
 }
 
+/* Export buttons */
 .word-export .word-export-trigger,
 .word-export .word-export-actions button {
   min-height: 40px;
@@ -26,6 +28,19 @@
   background: var(--lavender-200);
 }
 
+.word-export-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.word-export-trigger img {
+  width: 18px;
+  height: 18px;
+}
+
+/* Export popover */
 .word-export-popover {
   position: absolute;
   top: calc(100% + 10px);
@@ -42,11 +57,14 @@
 
   background: var(--paper);
   color: var(--navy);
+
   border: 1px solid var(--border);
   border-radius: 16px;
 
   box-shadow: 0 12px 32px rgba(73, 60, 112, 0.18);
   text-align: left;
+
+  animation: popover-enter 0.18s ease-out;
 }
 
 .word-export-popover h3 {
@@ -54,6 +72,7 @@
   font-size: 18px;
 }
 
+/* Filename field */
 .word-export-popover label {
   display: flex;
   flex-direction: column;
@@ -74,11 +93,13 @@
   width: 100%;
   min-width: 0;
   min-height: 42px;
+
   box-sizing: border-box;
   padding: 10px 12px;
 
   background: var(--paper);
   color: var(--navy);
+
   border: 1px solid var(--border);
   border-radius: 10px;
 }
@@ -87,6 +108,7 @@
   flex-shrink: 0;
 }
 
+/* Popover actions */
 .word-export-actions {
   display: flex;
   justify-content: flex-end;
@@ -103,6 +125,7 @@
   background: #6041b0;
 }
 
+/* Accessibility and error states */
 .word-export button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -120,22 +143,7 @@
   font-size: 13px;
 }
 
-.word-export-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.word-export-trigger img {
-  width: 18px;
-  height: 18px;
-}
-
-.word-export-popover {
-  animation: popover-enter 0.18s ease-out;
-}
-
+/* Popover entrance animation */
 @keyframes popover-enter {
   from {
     opacity: 0;
