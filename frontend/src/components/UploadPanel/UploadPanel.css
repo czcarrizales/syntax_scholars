@@ -451,3 +451,17 @@
 .upload-credit {
   font-size: 13px;
 }
+
+.document-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .document-header-actions {
+    flex-shrink: 1;
+  }
+}

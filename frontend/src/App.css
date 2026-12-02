@@ -362,3 +362,9 @@
 .app-layout--landing .main-content {
   overflow-y: auto;
 }
+
+.summary-export-compact {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}

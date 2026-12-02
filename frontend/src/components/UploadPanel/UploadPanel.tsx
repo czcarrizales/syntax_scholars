@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { DragEvent } from "react";
+import type { DragEvent, ReactNode } from 'react'
 
 import type { Book } from "../../types/book";
 import "./UploadPanel.css";
@@ -16,6 +16,7 @@ type UploadPanelProps = {
   onFilesSelected: (files: File[]) => void;
   onProcess: () => void;
   onCancel: () => void;
+  exportAction?: ReactNode
 };
 
 function UploadPanel({
@@ -25,7 +26,8 @@ function UploadPanel({
   isUploading,
   onFilesSelected,
   onProcess,
-  onCancel,
+onCancel,
+exportAction,
 }: UploadPanelProps) {
   const [isDragging, setIsDragging] = useState(false);
   // Drag events can fire multiple times when moving
@@ -109,9 +111,16 @@ function UploadPanel({
           }}
         />
 
-        <label htmlFor="pdf-file-input" className="file-picker-button">
-          Change PDF
-        </label>
+        <div className="document-header-actions">
+  {exportAction}
+
+  <label
+    htmlFor="pdf-file-input"
+    className="file-picker-button"
+  >
+    Change PDF
+  </label>
+</div>
       </section>
     );
   }

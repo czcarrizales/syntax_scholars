@@ -1,6 +1,6 @@
 import type { Book } from "../types/book";
 import { useEffect, useRef, useState } from "react";
-import { exportWord } from "../api/exportWord";
+import WordExport from "./WordExport/WordExport";
 
 type SummaryPanelProps = {
     book: Book;
@@ -28,10 +28,6 @@ function SummaryPanel({
     const [summaryLength, setSummaryLength] = useState<
         "short" | "medium" | "detailed"
     >("medium");
-
-    const [summaryFilename, setSummaryFilename] = useState(
-        `${book.title.replace(/\.pdf$/i, "")}-summary`
-    );
     const [isSavingSummary, setIsSavingSummary] = useState(false);
     const [isReadingSummary, setIsReadingSummary] = useState(false);
     const summarySpeechRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -93,34 +89,6 @@ function SummaryPanel({
             setIsReadingSummary(false);
         }
     }, [isPageSpeaking]);
-
-    async function saveSummary() {
-        if (!summary || isSavingSummary || isLoading) return;
-
-        if (!summaryFilename.trim()) {
-            setError("Please enter a filename for the summary.");
-            return;
-        }
-
-        setIsSavingSummary(true);
-        setError("");
-
-        try {
-            await exportWord(
-                `Summary of ${book.title}`,
-                summary,
-                summaryFilename
-            );
-        } catch (error) {
-            setError(
-                error instanceof Error
-                    ? error.message
-                    : "Could not save the summary."
-            );
-        } finally {
-            setIsSavingSummary(false);
-        }
-    }
 
     async function summarizePdf() {
         if (isLoading || isSavingSummary) return;
@@ -287,29 +255,19 @@ function SummaryPanel({
             )}
 
             {summary && (
-                <div className="summary-export">
-                    <label>
-                        Summary filename:
-                        <input
-                            type="text"
-                            value={summaryFilename}
-                            disabled={isSavingSummary}
-                            onChange={(event) =>
-                                setSummaryFilename(event.target.value)
-                            }
-                            placeholder="Enter a filename"
-                        />
-                    </label>
-
-                    <button
-                        type="button"
-                        onClick={saveSummary}
-                        disabled={isSavingSummary || isLoading}
-                    >
-                        {isSavingSummary ? "Saving..." : "Save"}
-                    </button>
-                </div>
-            )}
+    <div className="summary-export-compact">
+        <WordExport
+            title={`Summary of ${book.title}`}
+            text={summary}
+            defaultFilename={
+                `${book.title.replace(/\.pdf$/i, "")}-summary`
+            }
+            buttonLabel="Export Summary"
+            disabled={isLoading}
+            onSavingChange={setIsSavingSummary}
+        />
+    </div>
+)}
 
             {summary && isExpanded && (
                 <div className="summary-content" aria-live="polite">
