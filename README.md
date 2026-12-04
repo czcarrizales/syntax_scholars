@@ -6,13 +6,13 @@ Syntax Scholars is a web-based PDF reader that extracts text into a simpler read
 
 ## Features
 
-- **PDF processing:** Upload one PDF at a time. The custom parser identifies headings and body text, removes pages with no recognized reader text, and renumbers the remaining pages while retaining their original page references.
+- **PDF processing:** Upload one PDF at a time. The custom parser identifies headings and body text, removes pages with no recognized reader text, and renumbers the remaining pages while retaining their original page references. If no structured reader text remains, the app falls back to basic native-text extraction; documents without native text receive a clear error.
 - **Reader:** Navigate with the sidebar or Previous / Next buttons; search extracted text; adjust font size and line spacing; use Focus Mode.
 - **Text-to-speech:** Listen to the current page or a generated summary using voices available in your browser.
-- **Gemini summaries:** Summarize a selected range of reader pages at **Short**, **Medium**, or **Detailed** length. A Gemini API key is required during setup.
+- **Gemini summaries:** Summarize a selected range of reader pages at **Short**, **Medium**, or **Detailed** length. A Gemini API key is required for summarization.
 - **Word exports:** Download extracted text or a generated summary as a `.docx` file.
 
-**Current limitations:** The app needs a text-based PDF; it does not perform OCR or reproduce the original images, tables, equations, or page layout. The custom parser may omit content it does not identify as readable text. Password-protected PDFs are not supported. Books and reading progress are not saved between sessions. PDF bookmark data is processed by the backend, but bookmark navigation currently has a response-field mismatch (see Troubleshooting).
+**Current limitations:** The app needs a text-based PDF; it does not perform OCR or reproduce the original images, tables, equations, or page layout. The custom parser may omit content it does not identify as readable text. Password-protected PDFs are not supported. Books and reading progress are not saved between sessions. Basic fallback extraction may retain headers, equations, or other text the custom parser normally filters, and reading order in complex layouts is not guaranteed.
 
 ## Quick start — after first-time setup
 
@@ -96,9 +96,9 @@ python -m pip install -r requirements.txt
 
 The requirements include FastAPI, PyMuPDF, Gemini's Python SDK, Word export support, `python-dotenv`, and `fonttools`. You only create the virtual environment once.
 
-### 5. Configure Gemini (required)
+### 5. Configure Gemini (required for summaries only)
 
-**Every team member running the backend locally needs a Gemini API key.** Gemini powers the project's PDF summarization feature, so configure it as part of first-time setup.
+**A Gemini API key is required to generate summaries.** PDF upload, reading, navigation, search, speech, and reader text export work without it.
 
 1. Create your own key in [Google AI Studio](https://aistudio.google.com/app/apikey).
 2. In the **project root** (next to `.env.example`), create a file named `.env`. You can copy `.env.example` and rename the copy.
@@ -247,8 +247,8 @@ After pulling, rerun `npm ci` if frontend dependencies changed or `python -m pip
 - **`ModuleNotFoundError` (such as `fontTools` or `dotenv`):** Activate `backend/.venv` and run `python -m pip install -r requirements.txt`. Use `python -m pip` to install into the active Python environment.
 - **PowerShell blocks virtual environment activation:** From `backend/`, try `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`, then `./.venv/Scripts/Activate.ps1` (PowerShell also accepts `.\.venv\Scripts\Activate.ps1`).
 - **Gemini summary fails:** Check that the project-root `.env` contains `GEMINI_API_KEY=...`, restart FastAPI, and inspect backend logs. A missing key, quota, model access, or network issue can cause failure.
-- **Blank/missing PDF content:** Scans require OCR, which is not implemented. The custom parser may also filter out certain content or empty reader pages.
-- **Bookmarks don't appear:** `backend/main.py` currently returns bookmark data as `toc`, but `frontend/src/types/book.ts` and the sidebar expect `table_of_contents`. Align those names to enable bookmark navigation.
+- **Blank/missing PDF content:** Scans require OCR, which is not implemented. The custom parser may filter out content; when no structured text remains, basic native-text extraction is attempted. PDFs with no native text return a clear error.
+- **Bookmarks don't appear:** The reader uses embedded PDF bookmarks returned as `table_of_contents`. Documents without usable bookmarks use page navigation; bookmarks targeting skipped pages are mapped to the next retained reader page when available.
 - **Uploads take too long:** The frontend cancels upload requests after 60 seconds; try a smaller PDF.
 
 **Team reminder:** Keep your feature branch updated from `main`, run the relevant checks before opening a PR, and never commit `.env`, virtual environments, or generated files.

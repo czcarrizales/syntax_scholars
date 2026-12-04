@@ -83,7 +83,24 @@ async def upload_pdf(file: UploadFile = File(...)):
         document.close()
 
     # Parse PDF and generate new page ordering
-    parsed_data = parse_uploaded_pdf(file.filename, contents)
+    try:
+        parsed_data = parse_uploaded_pdf(file.filename, contents)
+    except Exception as error:
+        # Avoid returning parser internals or document content to the client.
+        print(f"PDF processing failed: {type(error).__name__}", flush=True)
+        raise HTTPException(
+            status_code=500,
+            detail="Could not process the PDF. Please try another file."
+        ) from error
+
+    if not parsed_data["pages"]:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "No readable text was found in the PDF. Scanned or image-only "
+                "PDFs require OCR, which is not supported."
+            )
+        )
 
     # Rebuild TOC using new reading-page numbers
     table_of_contents = []
