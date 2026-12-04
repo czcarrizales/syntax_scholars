@@ -176,6 +176,23 @@ def parse_uploaded_pdf(filename, contents):
             if page["text"].strip()
         ]
 
+        # If the structured parser found nothing, recover native PDF text.
+        # Keep this document-level fallback separate from the normal pipeline:
+        # it must not reintroduce filtered content into a successful parse.
+        if not result["pages"]:
+            with pymupdf.open(temporary_path) as document:
+                for source_page, page in enumerate(document, start=1):
+                    blocks = [
+                        " ".join(block[4].split())
+                        for block in page.get_text("blocks", sort=True)
+                        if block[6] == 0 and block[4].strip()
+                    ]
+                    if blocks:
+                        result["pages"].append({
+                            "page": source_page,
+                            "text": "\n".join(blocks),
+                        })
+
         # Preserve original page numbers and assign new page numbers
         for page_number, page in enumerate(result["pages"], start=1):
             page["source_page"] = page["page"]
