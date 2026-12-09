@@ -51,16 +51,30 @@ Open the URL printed by Vite, usually http://localhost:5173.
 
 ### 1. Install the required tools
 
-Install [Git](https://git-scm.com/downloads), [Node.js (LTS) with npm](https://nodejs.org/en/download), and [Python 3](https://www.python.org/downloads/).
+Install the following tools:
+
+- [Git](https://git-scm.com/downloads) (if cloning the repository)
+- [Node.js 24 LTS with npm](https://nodejs.org/en/download)
+- [Python 3.14](https://www.python.org/downloads/)
+
+Development and testing were performed using Node.js 24.21.0, npm 11.19.0, and Python 3.14.7.
 
 Check with `git --version`, `node --version`, `npm --version`, and `python --version` (or `python3 --version` on macOS/Linux; `py --version` may work on Windows).
 
-### 2. Clone the repository
+### 2. Obtain the source code
+
+**Option A — Download the release**
+
+Visit the [GitHub Releases page](https://github.com/czcarrizales/syntax_scholars/releases), download the source code ZIP, extract it, and open a terminal in the extracted project folder.
+
+**Option B — Clone the repository**
 
 ```bash
 git clone https://github.com/czcarrizales/syntax_scholars.git
 cd syntax_scholars
 ```
+
+Both options follow the same remaining setup instructions.
 
 ### 3. Install frontend dependencies
 
@@ -252,3 +266,13 @@ After pulling, rerun `npm ci` if frontend dependencies changed or `python -m pip
 - **Uploads take too long:** The frontend cancels upload requests after 60 seconds; try a smaller PDF.
 
 **Team reminder:** Keep your feature branch updated from `main`, run the relevant checks before opening a PR, and never commit `.env`, virtual environments, or generated files.
+
+## Contributors
+
+Developed by Syntax Scholars for CMPS 3350 — Software Engineering at California State University, Bakersfield.
+
+- Brian Armijo
+- Chazz Carrizales
+- Antonio Castellanos
+- Sam Shahin
+- Jared Torres
